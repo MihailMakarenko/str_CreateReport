@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Формирование отчетов</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f5f7fa;
+        color: #333;
+      }
+
+      /* Header */
+      header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px 30px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .header-content {
+        max-width: 1400px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .logo-section {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .logo-icon {
+        font-size: 32px;
+      }
+
+      .logo-text h1 {
+        font-size: 22px;
+        margin: 0;
+        font-weight: 700;
+      }
+
+      .logo-text p {
+        font-size: 12px;
+        opacity: 0.9;
+        margin: 2px 0 0 0;
+      }
+
+      .header-actions {
+        display: flex;
+        gap: 12px;
+      }
+
+      .btn-nav {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 8px 16px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+      }
+
+      .btn-nav:hover {
+        background-color: rgba(255, 255, 255, 0.3);
+        border-color: rgba(255, 255, 255, 0.5);
+      }
+
+      /* Container */
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 40px 20px;
+      }
+
+      /* Breadcrumb */
+      .breadcrumb {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        font-size: 13px;
+        color: #6c757d;
+        margin-bottom: 30px;
+      }
+
+      .breadcrumb a {
+        color: #007bff;
+        text-decoration: none;
+        transition: color 0.3s;
+      }
+
+      .breadcrumb a:hover {
+        color: #0056b3;
+        text-decoration: underline;
+      }
+
+      /* Page Header */
+      .page-header {
+        margin-bottom: 40px;
+      }
+
+      .page-title {
+        font-size: 32px;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 10px;
+      }
+
+      .page-subtitle {
+        font-size: 14px;
+        color: #6c757d;
+      }
+
+      /* Notification */
+      .notification {
+        padding: 14px 16px;
+        border-radius: 6px;
+        margin-bottom: 25px;
+        display: none;
+        animation: slideDown 0.3s ease;
+        border-left: 4px solid;
+      }
+
+      @keyframes slideDown {
+        from {
+          transform: translateY(-10px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .notification.show {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .notification.success {
+        background-color: #d4edda;
+        color: #155724;
+        border-left-color: #28a745;
+      }
+
+      .notification.error {
+        background-color: #f8d7da;
+        color: #721c24;
+        border-left-color: #dc3545;
+      }
+
+      .notification.info {
+        background-color: #d1ecf1;
+        color: #0c5460;
+        border-left-color: #17a2b8;
+      }
+
+      /* Reports Grid */
+      .reports-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-bottom: 40px;
+      }
+
+      /* Report Card */
+      .report-card {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        padding: 30px;
+        transition: all 0.3s ease;
+      }
+
+      .report-card:hover {
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        transform: translateY(-2px);
+      }
+
+      .report-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .report-icon {
+        font-size: 40px;
+      }
+
+      .report-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #333;
+      }
+
+      .report-description {
+        font-size: 13px;
+        color: #6c757d;
+        line-height: 1.6;
+        margin-bottom: 25px;
+      }
+
+      /* Form */
+      .report-form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+      }
+
+      label {
+        margin-bottom: 8px;
+        color: #333;
+        font-weight: 600;
+        font-size: 14px;
+      }
+
+      .required {
+        color: #dc3545;
+        margin-left: 4px;
+      }
+
+      /* Select Fields */
+      select,
+      input[type="date"],
+      .multi-select-container {
+        padding: 10px 12px;
+        border: 2px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+        font-family: inherit;
+        transition: all 0.3s ease;
+        background-color: white;
+      }
+
+      select:focus,
+      input[type="date"]:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.1);
+      }
+
+      select.error,
+      input[type="date"].error {
+        border-color: #dc3545;
+        background-color: #fff5f5;
+      }
+
+      select.error:focus,
+      input[type="date"].error:focus {
+        box-shadow: 0 0 0 4px rgba(220, 53, 69, 0.1);
+      }
+
+      select.success,
+      input[type="date"].success {
+        border-color: #28a745;
+        background-color: #f5fff5;
+      }
+
+      /* Multi-select */
+      .multi-select-container {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 8px 12px;
+        cursor: pointer;
+        min-height: 40px;
+      }
+
+      .multi-select-container:focus-within {
+        border-color: #007bff;
+        box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.1);
+      }
+
+      .multi-select-container.error {
+        border-color: #dc3545;
+        background-color: #fff5f5;
+      }
+
+      .selected-item {
+        background-color: #007bff;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .selected-item .remove {
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      .multi-select-input {
+        border: none;
+        outline: none;
+        padding: 2px;
+        font-size: 14px;
+        flex: 1;
+        min-width: 100px;
+        background: none;
+      }
+
+      .multi-select-dropdown {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 0 0 6px 6px;
+        max-height: 200px;
+        overflow-y: auto;
+        z-index: 10;
+        display: none;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        margin-top: -2px;
+      }
+
+      .multi-select-dropdown.show {
+        display: block;
+      }
+
+      .multi-select-option {
+        padding: 10px 12px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        font-size: 14px;
+      }
+
+      .multi-select-option:hover {
+        background-color: #f0f0f0;
+      }
+
+      .multi-select-option.selected {
+        background-color: #e7f3ff;
+        color: #007bff;
+      }
+
+      /* Checkboxes */
+      .checkboxes-group {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        accent-color: #007bff;
+      }
+
+      .checkbox-label {
+        font-size: 14px;
+        color: #333;
+        margin: 0;
+        font-weight: 400;
+        cursor: pointer;
+      }
+
+      /* Field Error */
+      .field-error {
+        color: #dc3545;
+        font-size: 12px;
+        margin-top: 6px;
+        display: none;
+        animation: fadeIn 0.3s ease;
+      }
+
+      .field-error.show {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      /* Buttons */
+      .form-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 25px;
+      }
+
+      button {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .btn-primary {
+        background-color: #007bff;
+        color: white;
+        flex: 1;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background-color: #0056b3;
+        box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+      }
+
+      .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        background-color: #545b62;
+      }
+
+      .btn-success {
+        background-color: #28a745;
+        color: white;
+      }
+
+      .btn-success:hover:not(:disabled) {
+        background-color: #218838;
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      /* Loader */
+      .loader {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top: 2px solid white;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin-right: 8px;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Modal */
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        animation: fadeIn 0.3s ease;
+      }
+
+      .modal.show {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal-content {
+        background-color: white;
+        padding: 30px;
+        border-radius: 8px;
+        max-width: 400px;
+        width: 90%;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        animation: slideUp 0.3s ease;
+      }
+
+      @keyframes slideUp {
+        from {
+          transform: translateY(20px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .modal-header h2 {
+        color: #333;
+        font-size: 20px;
+        margin: 0 0 15px 0;
+      }
+
+      .modal-body {
+        margin-bottom: 25px;
+        color: #6c757d;
+        font-size: 14px;
+      }
+
+      .modal-footer {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+      }
+
+      /* Report Preview */
+      .report-preview {
+        background-color: #f8f9fa;
+        border: 2px dashed #ddd;
+        border-radius: 6px;
+        padding: 20px;
+        margin-top: 20px;
+        display: none;
+      }
+
+      .report-preview.show {
+        display: block;
+        animation: slideDown 0.3s ease;
+      }
+
+      .preview-header {
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .preview-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        font-size: 13px;
+        margin-bottom: 15px;
+      }
+
+      .preview-item {
+        padding: 10px;
+        background-color: white;
+        border-radius: 4px;
+      }
+
+      .preview-item-label {
+        color: #6c757d;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+
+      .preview-item-value {
+        color: #333;
+      }
+
+      /* Responsive */
+      @media (max-width: 1024px) {
+        .reports-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .container {
+          padding: 20px 10px;
+        }
+
+        .page-title {
+          font-size: 24px;
+        }
+
+        .report-card {
+          padding: 20px;
+        }
+
+        .form-actions {
+          flex-direction: column;
+        }
+
+        button {
+          width: 100%;
+        }
+
+        .preview-info {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Date Range Info */
+      .date-range-info {
+        background-color: #f8f9fa;
+        padding: 12px;
+        border-radius: 6px;
+        margin-top: 8px;
+        font-size: 12px;
+        color: #6c757d;
+        display: none;
+      }
+
+      .date-range-info.show {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header -->
+    <header>
+      <div class="header-content">
+        <div class="logo-section">
+          <div class="logo-icon">📊</div>
+          <div class="logo-text">
+            <h1>Система заявок</h1>
+            <p>Формирование отчетов</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn-nav" onclick="goToUsers()">👥 Пользователи</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+      <!-- Breadcrumb -->
+      <div class="breadcrumb">
+        <a href="/dashboard">Личный кабинет</a>
+        <span>/</span>
+        <span>Отчеты</span>
+      </div>
+
+      <!-- Page Header -->
+      <div class="page-header">
+        <h1 class="page-title">Формирование отчетов</h1>
+        <p class="page-subtitle">
+          Выберите нужный тип отчета и заполните параметры для генерации
+        </p>
+      </div>
+
+      <!-- Notification -->
+      <div id="notification" class="notification"></div>
+
+      <!-- Reports Grid -->
+      <div class="reports-grid">
+        <!-- Report 1: Tasks by Employee -->
+        <div class="report-card">
+          <div class="report-header">
+            <span class="report-icon">📋</span>
+            <h2 class="report-title">Заявки сотрудника</h2>
+          </div>
+
+          <p class="report-description">
+            Отчет о выполненных заявках за выбранный период для конкретного
+            сотрудника обслуживания
+          </p>
+
+          <form
+            id="taskReportForm"
+            onsubmit="handleTaskReportSubmit(event)"
+            class="report-form"
+          >
+            <!-- Employee Select -->
+            <div class="form-group">
+              <label for="employee">
+                Сотрудник
+                <span class="required">*</span>
+              </label>
+              <select
+                id="employee"
+                name="employee"
+                onchange="validateField('employee')"
+              >
+                <option value="">Выберите сотрудника</option>
+                <option value="emp1">Иван Петров</option>
+                <option value="emp2">Мария Сидорова</option>
+                <option value="emp3">Сергей Иванов</option>
+                <option value="emp4">Елена Козлова</option>
+              </select>
+              <div class="field-error" id="employeeError"></div>
+            </div>
+
+            <!-- Start Date -->
+            <div class="form-group">
+              <label for="startDate">
+                Дата начала
+                <span class="required">*</span>
+              </label>
+              <input
+                type="date"
+                id="startDate"
+                name="startDate"
+                onchange="validateDateRange()"
+              />
+              <div class="field-error" id="startDateError"></div>
+            </div>
+
+            <!-- End Date -->
+            <div class="form-group">
+              <label for="endDate">
+                Дата окончания
+                <span class="required">*</span>
+              </label>
+              <input
+                type="date"
+                id="endDate"
+                name="endDate"
+                onchange="validateDateRange()"
+              />
+              <div class="field-error" id="endDateError"></div>
+              <div class="date-range-info" id="dateRangeInfo"></div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+              <button
+                type="button"
+                class="btn-secondary"
+                onclick="cancelTaskReport()"
+              >
+                Отмена
+              </button>
+              <button type="submit" class="btn-primary" id="generateTaskBtn">
+                Сгенерировать
+              </button>
+            </div>
+
+            <!-- Report Preview -->
+            <div class="report-preview" id="taskReportPreview">
+              <div class="preview-header">✓ Отчет готов к скачиванию</div>
+              <div class="preview-info" id="taskPreviewInfo"></div>
+              <button
+                type="button"
+                class="btn-success"
+                onclick="downloadTaskReport()"
+                style="width: 100%; margin-top: 10px"
+              >
+                📥 Сохранить PDF
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Report 2: Users Info -->
+        <div class="report-card">
+          <div class="report-header">
+            <span class="report-icon">👥</span>
+            <h2 class="report-title">Информация о пользователях</h2>
+          </div>
+
+          <p class="report-description">
+            Отчет с подробной информацией о выбранных пользователях системы
+          </p>
+
+          <form
+            id="usersReportForm"
+            onsubmit="handleUsersReportSubmit(event)"
+            class="report-form"
+          >
+            <!-- Users Multi-select -->
+            <div class="form-group">
+              <label>
+                Выбор пользователей
+                <span class="required">*</span>
+              </label>
+              <div
+                class="multi-select-container"
+                id="usersMultiSelect"
+                onclick="toggleUserDropdown()"
+              >
+                <input
+                  type="text"
+                  class="multi-select-input"
+                  id="usersSearchInput"
+                  placeholder="Поиск пользователей..."
+                  oninput="filterUsers()"
+                />
+                <div class="multi-select-dropdown" id="usersDropdown">
+                  <!-- Options will be generated -->
+                </div>
+              </div>
+              <div class="field-error" id="usersError"></div>
+            </div>
+
+            <!-- Report Fields Checkboxes -->
+            <div class="form-group">
+              <label>Выбор полей отчета</label>
+              <div class="checkboxes-group">
+                <div class="checkbox-item">
+                  <input
+                    type="checkbox"
+                    id="field_name"
+                    name="fields"
+                    value="name"
+                    checked
+                  />
+                  <label for="field_name" class="checkbox-label"
+                    >Фамилия и имя</label
+                  >
+                </div>
+                <div class="checkbox-item">
+                  <input
+                    type="checkbox"
+                    id="field_email"
+                    name="fields"
+                    value="email"
+                    checked
+                  />
+                  <label for="field_email" class="checkbox-label">Email</label>
+                </div>
+                <div class="checkbox-item">
+                  <input
+                    type="checkbox"
+                    id="field_phone"
+                    name="fields"
+                    value="phone"
+                    checked
+                  />
+                  <label for="field_phone" class="checkbox-label"
+                    >Телефон</label
+                  >
+                </div>
+                <div class="checkbox-item">
+                  <input
+                    type="checkbox"
+                    id="field_role"
+                    name="fields"
+                    value="role"
+                    checked
+                  />
+                  <label for="field_role" class="checkbox-label">Роль</label>
+                </div>
+                <div class="checkbox-item">
+                  <input
+                    type="checkbox"
+                    id="field_date"
+                    name="fields"
+                    value="date"
+                    checked
+                  />
+                  <label for="field_date" class="checkbox-label"
+                    >Дата регистрации</label
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- Sorting -->
+            <div class="form-group">
+              <label for="sortUsers">Сортировка</label>
+              <select id="sortUsers" name="sortUsers">
+                <option value="lastname">По фамилии</option>
+                <option value="date">По дате регистрации</option>
+                <option value="role">По роли</option>
+                <option value="email">По email</option>
+              </select>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+              <button
+                type="button"
+                class="btn-secondary"
+                onclick="cancelUsersReport()"
+              >
+                Отмена
+              </button>
+              <button type="submit" class="btn-primary" id="generateUsersBtn">
+                Сгенерировать
+              </button>
+            </div>
+
+            <!-- Report Preview -->
+            <div class="report-preview" id="usersReportPreview">
+              <div class="preview-header">✓ Отчет готов к скачиванию</div>
+              <div class="preview-info" id="usersPreviewInfo"></div>
+              <button
+                type="button"
+                class="btn-success"
+                onclick="downloadUsersReport()"
+                style="width: 100%; margin-top: 10px"
+              >
+                📥 Сохранить PDF
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cancel Confirmation Modal -->
+    <div id="cancelModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>⚠️ Отмена</h2>
+        </div>
+        <div class="modal-body">
+          Отмена формирования отчета. Все несохраненные данные будут потеряны.
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" onclick="closeCancelModal()">
+            Нет, продолжить
+          </button>
+          <button
+            class="btn-primary"
+            style="background-color: #dc3545"
+            onclick="confirmCancel()"
+          >
+            Да, отменить
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Mock data
+      const mockUsers = [
+        {
+          id: 1,
+          name: "Иванов Иван",
+          email: "ivan@example.com",
+          phone: "+375 (29) 111-11-11",
+          role: "Администратор",
+          date: "2024-01-15",
+        },
+        {
+          id: 2,
+          name: "Петров Петр",
+          email: "petr@example.com",
+          phone: "+375 (29) 222-22-22",
+          role: "Менеджер",
+          date: "2024-02-10",
+        },
+        {
+          id: 3,
+          name: "Сидорова Мария",
+          email: "maria@example.com",
+          phone: "+375 (29) 333-33-33",
+          role: "Пользователь",
+          date: "2024-03-05",
+        },
+        {
+          id: 4,
+          name: "Волков Сергей",
+          email: "sergey@example.com",
+          phone: "+375 (29) 444-44-44",
+          role: "Пользователь",
+          date: "2024-01-20",
+        },
+        {
+          id: 5,
+          name: "Козлова Елена",
+          email: "elena@example.com",
+          phone: "+375 (29) 555-55-55",
+          role: "Менеджер",
+          date: "2024-02-25",
+        },
+      ];
+
+      let selectedUsers = [];
+      let currentCancelForm = null;
+
+      // Initialize
+      document.addEventListener("DOMContentLoaded", function () {
+        initializeMultiSelect();
+      });
+
+      // Initialize multi-select
+      function initializeMultiSelect() {
+        const dropdown = document.getElementById("usersDropdown");
+        dropdown.innerHTML = mockUsers
+          .map(
+            (user, index) => `
+                <div class="multi-select-option" onclick="toggleUserSelection(${index}, '${user.name}')">
+                    ${user.name}
+                </div>
+            `
+          )
+          .join("");
+      }
+
+      // Toggle user dropdown
+      function toggleUserDropdown() {
+        const dropdown = document.getElementById("usersDropdown");
+        dropdown.classList.toggle("show");
+      }
+
+      // Filter users
+      function filterUsers() {
+        const input = document
+          .getElementById("usersSearchInput")
+          .value.toLowerCase();
+        const dropdown = document.getElementById("usersDropdown");
+        const options = dropdown.querySelectorAll(".multi-select-option");
+
+        options.forEach((option, index) => {
+          const text = mockUsers[index].name.toLowerCase();
+          if (text.includes(input)) {
+            option.style.display = "block";
+          } else {
+            option.style.display = "none";
+          }
+        });
+      }
+
+      // Toggle user selection
+      function toggleUserSelection(index, name) {
+        const user = mockUsers[index];
+        const container = document.getElementById("usersMultiSelect");
+        const existingItem = Array.from(
+          container.querySelectorAll(".selected-item")
+        ).find((item) => item.textContent.includes(name));
+
+        if (existingItem) {
+          existingItem.remove();
+          selectedUsers = selectedUsers.filter((u) => u.id !== user.id);
+        } else {
+          const selectedItem = document.createElement("div");
+          selectedItem.className = "selected-item";
+          selectedItem.innerHTML = `
+                    ${name}
+                    <span class="remove" onclick="removeUserSelection(${user.id}, '${name}')">×</span>
+                `;
+          container.insertBefore(
+            selectedItem,
+            document.getElementById("usersSearchInput")
+          );
+          selectedUsers.push(user);
+        }
+
+        updateMultiSelectUI();
+      }
+
+      // Remove user selection
+      function removeUserSelection(userId, name) {
+        const container = document.getElementById("usersMultiSelect");
+        const item = Array.from(
+          container.querySelectorAll(".selected-item")
+        ).find((el) => el.textContent.includes(name));
+        if (item) {
+          item.remove();
+        }
+        selectedUsers = selectedUsers.filter((u) => u.id !== userId);
+        updateMultiSelectUI();
+      }
+
+      // Update multi-select UI
+      function updateMultiSelectUI() {
+        const container = document.getElementById("usersMultiSelect");
+        const input = document.getElementById("usersSearchInput");
+
+        if (selectedUsers.length === 0) {
+          input.style.display = "block";
+          input.placeholder = "Поиск пользователей...";
+        } else if (container.querySelectorAll(".selected-item").length >= 3) {
+          input.style.display = "none";
+        }
+      }
+
+      // Validate field
+      function validateField(fieldName) {
+        const field = document.getElementById(fieldName);
+        const value = field ? field.value.trim() : "";
+        const errorElement = document.getElementById(`${fieldName}Error`);
+
+        let error = null;
+
+        if (fieldName === "employee") {
+          error = value === "" ? "Выберите сотрудника" : null;
+        }
+
+        if (error) {
+          field.classList.add("error");
+          errorElement.textContent = error;
+          errorElement.classList.add("show");
+          return false;
+        } else {
+          field.classList.remove("error");
+          field.classList.add("success");
+          errorElement.classList.remove("show");
+          return true;
+        }
+      }
+
+      // Validate date range
+      function validateDateRange() {
+        const startDate = document.getElementById("startDate");
+        const endDate = document.getElementById("endDate");
+        const startError = document.getElementById("startDateError");
+        const endError = document.getElementById("endDateError");
+        const rangeInfo = document.getElementById("dateRangeInfo");
+
+        // Clear previous errors
+        startDate.classList.remove("error", "success");
+        endDate.classList.remove("error", "success");
+        startError.classList.remove("show");
+        endError.classList.remove("show");
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        if (startDate.value) {
+          const start = new Date(startDate.value);
+          if (start > today) {
+            startDate.classList.add("error");
+            startError.textContent = "Дата не может быть будущей";
+            startError.classList.add("show");
+            return false;
+          } else {
+            startDate.classList.add("success");
+          }
+        }
+
+        if (endDate.value) {
+          const end = new Date(endDate.value);
+          if (end > today) {
+            endDate.classList.add("error");
+            endError.textContent = "Дата не может быть будущей";
+            endError.classList.add("show");
+            return false;
+          } else {
+            endDate.classList.add("success");
+          }
+        }
+
+        if (startDate.value && endDate.value) {
+          const start = new Date(startDate.value);
+          const end = new Date(endDate.value);
+
+          if (end < start) {
+            endDate.classList.add("error");
+            endError.textContent =
+              "Дата окончания не может быть раньше даты начала";
+            endError.classList.add("show");
+            return false;
+          }
+
+          // Show date range info
+          const days = Math.floor((end - start) / (1000 * 60 * 60 * 24)) + 1;
+          rangeInfo.textContent = `Период: ${days} дней`;
+          rangeInfo.classList.add("show");
+        }
+
+        return true;
+      }
+
+      // Handle task report submit
+      async function handleTaskReportSubmit(event) {
+        event.preventDefault();
+
+        const employeeValid = validateField("employee");
+        const dateRangeValid = validateDateRange();
+
+        if (!employeeValid || !dateRangeValid) {
+          showNotification("Пожалуйста, исправьте ошибки", "error");
+          return;
+        }
+
+        const btn = document.getElementById("generateTaskBtn");
+        const originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = `<span class="loader"></span>Генерируем...`;
+
+        try {
+          await new Promise((resolve) => setTimeout(resolve, 2000));
+
+          const employee = document.getElementById("employee").value;
+          const startDate = document.getElementById("startDate").value;
+          const endDate = document.getElementById("endDate").value;
+
+          showNotification("Отчет сгенерирован успешно!", "success");
+
+          // Show preview
+          const preview = document.getElementById("taskReportPreview");
+          const previewInfo = document.getElementById("taskPreviewInfo");
+          previewInfo.innerHTML = `
+                    <div class="preview-item">
+                        <div class="preview-item-label">Сотрудник</div>
+                        <div class="preview-item-value">${getEmployeeName(
+                          employee
+                        )}</div>
+                    </div>
+                    <div class="preview-item">
+                        <div class="preview-item-label">Период</div>
+                        <div class="preview-item-value">${formatDate(
+                          startDate
+                        )} - ${formatDate(endDate)}</div>
+                    </div>
+                    <div class="preview-item">
+                        <div class="preview-item-label">Заявок обработано</div>
+                        <div class="preview-item-value">12</div>
+                    </div>
+                    <div class="preview-item">
+                        <div class="preview-item-label">Среднее время</div>
+                        <div class="preview-item-value">2.5 часа</div>
+                    </div>
+                `;
+          preview.classList.add("show");
+        } catch (error) {
+          showNotification("Ошибка при генерации. Попробуйте позже.", "error");
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = originalText;
+        }
+      }
+
+      // Handle users report submit
+      async function handleUsersReportSubmit(event) {
+        event.preventDefault();
+
+        if (selectedUsers.length === 0) {
+          const errorElement = document.getElementById("usersError");
+          errorElement.textContent = "Выберите минимум одного пользователя";
+          errorElement.classList.add("show");
+          showNotification("Пожалуйста, выберите пользователей", "error");
+          return;
+        }
+
+        const btn = document.getElementById("generateUsersBtn");
+        const originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = `<span class="loader"></span>Генерируем...`;
+
+        try {
+          await new Promise((resolve) => setTimeout(resolve, 2000));
+
+          showNotification("Отчет сгенерирован успешно!", "success");
+
+          // Show preview
+          const preview = document.getElementById("usersReportPreview");
+          const previewInfo = document.getElementById("usersPreviewInfo");
+
+          const fields = Array.from(
+            document.querySelectorAll('input[name="fields"]:checked')
+          ).map((cb) => cb.value);
+
+          previewInfo.innerHTML = `
+                    <div class="preview-item">
+                        <div class="preview-item-label">Пользователей в отчете</div>
+                        <div class="preview-item-value">${
+                          selectedUsers.length
+                        }</div>
+                    </div>
+                    <div class="preview-item">
+                        <div class="preview-item-label">Полей в отчете</div>
+                        <div class="preview-item-value">${fields.length}</div>
+                    </div>
+                    <div class="preview-item">
+                        <div class="preview-item-label">Сортировка</div>
+                        <div class="preview-item-value">${getSortName()}</div>
+                    </div>
+                    <div class="preview-item">
+                        <div class="preview-item-label">Дата создания</div>
+                        <div class="preview-item-value">${new Date().toLocaleDateString(
+                          "ru-RU"
+                        )}</div>
+                    </div>
+                `;
+          preview.classList.add("show");
+        } catch (error) {
+          showNotification("Ошибка при генерации. Попробуйте позже.", "error");
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = originalText;
+        }
+      }
+
+      // Download task report
+      function downloadTaskReport() {
+        const employee = document.getElementById("employee").value;
+        const startDate = document.getElementById("startDate").value;
+        const endDate = document.getElementById("endDate").value;
+
+        const filename = `Отчет_${getEmployeeName(
+          employee
+        )}_${startDate.replace(/-/g, "-")}_${endDate.replace(/-/g, "-")}.pdf`;
+
+        generatePDF(filename, "Отчет о заявках");
+      }
+
+      // Download users report
+      function downloadUsersReport() {
+        const filename = `Отчет_пользователи_${
+          new Date().toISOString().split("T")[0]
+        }.pdf`;
+        generatePDF(filename, "Отчет о пользователях");
+      }
+
+      // Generate PDF (mock)
+      function generatePDF(filename, title) {
+        console.log(`Скачивание: ${filename}`);
+        showNotification(`PDF отчет "${filename}" скачан успешно!`, "success");
+
+        // In real app, this would trigger an actual PDF download
+        const element = document.createElement("a");
+        element.setAttribute(
+          "href",
+          "data:text/plain;charset=utf-8," + encodeURIComponent("PDF Mock")
+        );
+        element.setAttribute("download", filename);
+        element.style.display = "none";
+        document.body.appendChild(element);
+        element.click();
+        document.body.removeChild(element);
+      }
+
+      // Cancel task report
+      function cancelTaskReport() {
+        currentCancelForm = "task";
+        document.getElementById("cancelModal").classList.add("show");
+      }
+
+      // Cancel users report
+      function cancelUsersReport() {
+        currentCancelForm = "users";
+        document.getElementById("cancelModal").classList.add("show");
+      }
+
+      // Close cancel modal
+      function closeCancelModal() {
+        document.getElementById("cancelModal").classList.remove("show");
+      }
+
+      // Confirm cancel
+      function confirmCancel() {
+        closeCancelModal();
+
+        if (currentCancelForm === "task") {
+          document.getElementById("taskReportForm").reset();
+          document.getElementById("taskReportPreview").classList.remove("show");
+          document
+            .getElementById("startDate")
+            .classList.remove("error", "success");
+          document
+            .getElementById("endDate")
+            .classList.remove("error", "success");
+        } else if (currentCancelForm === "users") {
+          document.getElementById("usersReportForm").reset();
+          document
+            .getElementById("usersReportPreview")
+            .classList.remove("show");
+          selectedUsers = [];
+          const container = document.getElementById("usersMultiSelect");
+          container
+            .querySelectorAll(".selected-item")
+            .forEach((item) => item.remove());
+          updateMultiSelectUI();
+        }
+
+        showNotification("Формирование отчета отменено", "info");
+      }
+
+      // Get employee name
+      function getEmployeeName(empId) {
+        const employees = {
+          emp1: "Иван Петров",
+          emp2: "Мария Сидорова",
+          emp3: "Сергей Иванов",
+          emp4: "Елена Козлова",
+        };
+        return employees[empId] || "Неизвестный сотрудник";
+      }
+
+      // Get sort name
+      function getSortName() {
+        const sortValue = document.getElementById("sortUsers").value;
+        const sortNames = {
+          lastname: "По фамилии",
+          date: "По дате регистрации",
+          role: "По роли",
+          email: "По email",
+        };
+        return sortNames[sortValue] || "По умолчанию";
+      }
+
+      // Format date
+      function formatDate(dateString) {
+        const date = new Date(dateString);
+        return date.toLocaleDateString("ru-RU");
+      }
+
+      // Show notification
+      function showNotification(message, type = "info") {
+        const notification = document.getElementById("notification");
+        notification.textContent = message;
+        notification.className = `notification show ${type}`;
+
+        if (type !== "error") {
+          setTimeout(() => {
+            notification.classList.remove("show");
+          }, 4000);
+        }
+      }
+
+      // Go to users page
+      function goToUsers() {
+        showNotification(
+          "Перенаправление на страницу пользователей...",
+          "info"
+        );
+        // window.location.href = '/users';
+      }
+
+      // Close modal on background click
+      window.addEventListener("click", function (event) {
+        const modal = document.getElementById("cancelModal");
+        if (event.target === modal) {
+          closeCancelModal();
+        }
+      });
+
+      // Close dropdown on outside click
+      document.addEventListener("click", function (event) {
+        const container = document.getElementById("usersMultiSelect");
+        const dropdown = document.getElementById("usersDropdown");
+
+        if (!container.contains(event.target)) {
+          dropdown.classList.remove("show");
+        }
+      });
+    </script>
+  </body>
+</html>
